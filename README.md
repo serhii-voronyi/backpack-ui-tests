@@ -1,7 +1,7 @@
 # Backpack UI tests
 
-[![UI tests](https://github.com/defmaloy/backpack-ui-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/defmaloy/backpack-ui-tests/actions/workflows/ui-tests.yml)
-[![Weekly regression](https://github.com/defmaloy/backpack-ui-tests/actions/workflows/weekly-regression.yml/badge.svg)](https://github.com/defmaloy/backpack-ui-tests/actions/workflows/weekly-regression.yml)
+[![UI tests](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/ui-tests.yml)
+[![Weekly regression](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/weekly-regression.yml/badge.svg)](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/weekly-regression.yml)
 
 UI and API test automation for the public pages of the [Backpack](https://backpack.exchange) crypto exchange, with Python, pytest and Playwright. A portfolio project: it runs against the live production site, so it is built to cope with live data, site changes, region differences and rate limits.
 
@@ -42,7 +42,7 @@ backpack-ui-tests/
 On Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/defmaloy/backpack-ui-tests.git
+git clone https://github.com/serhii-voronyi/backpack-ui-tests.git
 cd backpack-ui-tests
 python -m venv .venv
 .venv\Scripts\Activate.ps1
