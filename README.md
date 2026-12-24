@@ -73,6 +73,22 @@ docker build -t backpack-ui-tests .
 docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" backpack-ui-tests
 ```
 
+### Allure report
+
+An HTML report of the last run. A failed UI test has a full-page screenshot attached.
+
+Locally (needs Node.js 22.18 or newer; install the command-line tool once):
+
+```powershell
+npm install -g allure@3.34.1
+
+pytest -m smoke                  # every run replaces the results in allure-results/
+allure generate allure-results   # builds the report in allure-report/
+allure open                      # opens it in the browser
+```
+
+In CI: open a run in the [Actions tab](https://github.com/serhii-voronyi/backpack-ui-tests/actions), download `allure-report` (or `regression-allure-report` for the weekly run) from **Artifacts**, unzip it and double-click `index.html`. Reports are kept for 7 days.
+
 ## CI
 
 - **On every pull request** (`ui-tests.yml`): `lint` (Ruff) and `smoke` (Docker, 2 workers). Both are required to merge into `main`.

@@ -4,3 +4,6 @@ pytest-playwright==0.10.0
 playwright==1.65.1
 # Runs tests in parallel worker processes (pytest -n 2; more triggers the site's rate limit)
 pytest-xdist==3.8.0
+
+# Saves test results for the Allure report (pytest --alluredir)
+allure-pytest==2.16.2

@@ -6,4 +6,6 @@
 .ruff_cache/
 __pycache__/
 test-results/
+allure-results/
+allure-report/
 .playwright-mcp/

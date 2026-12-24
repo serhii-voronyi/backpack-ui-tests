@@ -1,7 +1,9 @@
 import os
 import time
 
+import allure
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, expect
 
 from pages.landing_page import LandingPage
@@ -16,6 +18,23 @@ expect.set_options(timeout=10_000)
 # Pause after each test, in seconds (0 when not set). The weekly CI run sets it,
 # so the live site doesn't block our IP with "Rate limit exceeded"
 TEST_DELAY = float(os.getenv("TEST_DELAY", "0"))
+
+
+# After a failed test, attaches a full-page screenshot to the Allure report.
+# A hook, not a fixture: only the hook sees the test's result while the page is still open
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item):
+    report = yield
+    # API tests have no "page" fixture: get() returns None and they are skipped
+    page = getattr(item, "funcargs", {}).get("page")
+    if report.when == "call" and report.failed and page:
+        # A crashed or closed page can't be captured: keep the test's own error, don't hide it
+        try:
+            screenshot = page.screenshot(full_page=True)
+            allure.attach(screenshot, name="screenshot on failure", attachment_type=allure.attachment_type.PNG)
+        except PlaywrightError as error:
+            print(f"Could not take a screenshot for Allure: {error}")
+    return report
 
 
 # Waits TEST_DELAY seconds after every test (autouse: no test has to ask for it),
