@@ -54,11 +54,17 @@ Lint and format (Ruff, settings in `ruff.toml`, line length 120; CI fails if the
 
 Docker (same image as CI; the default command runs the smoke suite with `-n 2`):
 - `docker build -t backpack-ui-tests .`
-- `docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" backpack-ui-tests`
+- `docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" -v "${PWD}/allure-results:/app/allure-results" backpack-ui-tests`
 - Another command in the same image: add it after the image name, e.g. `... backpack-ui-tests pytest -m regression -v`
 - Pass an environment variable into the container with `-e`, e.g. `-e TEST_DELAY=10`
 
 On failure, traces and screenshots go to `test-results/` (configured in `pytest.ini`). Open a trace with `playwright show-trace <path>/trace.zip`.
+
+Allure report (Allure 3 CLI, needs Node.js 22.18+; install once with `npm install -g allure@3.34.1`, the same version as CI):
+- Every `pytest` run saves raw results to `allure-results/` and first deletes the old ones (`addopts` in `pytest.ini`). The root `conftest.py` attaches a screenshot when a UI test fails.
+- Generate the report into `allure-report/`: `allure generate allure-results`
+- Open it: `allure open`
+- One HTML file that opens without a web server (what CI builds): `allure awesome allure-results --single-file --output allure-report`
 
 ## Architecture
 
@@ -83,4 +89,4 @@ On failure, traces and screenshots go to `test-results/` (configured in `pytest.
 - A contains-match without `exact=True` is allowed only on purpose, with a comment saying why (see `LandingHeader.trade_menu_perpetuals`).
 - Version pinning: `playwright` in `requirements.txt` must match the Docker base image tag in `Dockerfile` (`mcr.microsoft.com/playwright/python:vX.Y.Z-noble`). Bump them together. Ruff is pinned in `requirements-dev.txt`.
 - Code style: a short comment above every test, fixture and method, and a docstring for every class, explaining *what* and *why* in plain English. Layout and import order are left to Ruff.
-- CI (`.github/workflows/ui-tests.yml`) has two jobs on every push and PR to `main`: `lint` (Ruff) and `smoke` (builds the Docker image and runs the smoke suite with 2 workers). `.github/workflows/weekly-regression.yml` runs `regression and not not_us` every Monday from GitHub's US runners, sequentially with `TEST_DELAY=10` (also by hand from the Actions tab); a failure there usually means the site changed. Failure artifacts are uploaded for 7 days. `main` is protected: a PR is required, and both `ui-tests` jobs must pass before merging.
+- CI (`.github/workflows/ui-tests.yml`) has two jobs on every push and PR to `main`: `lint` (Ruff) and `smoke` (builds the Docker image and runs the smoke suite with 2 workers). `.github/workflows/weekly-regression.yml` runs `regression and not not_us` every Monday from GitHub's US runners, sequentially with `TEST_DELAY=10` (also by hand from the Actions tab); a failure there usually means the site changed. Both workflows always upload a single-file Allure report (`allure-report`, `regression-allure-report`), and traces and screenshots only on failure; all are kept for 7 days. The Allure CLI version is pinned in both workflow files: bump them together. `main` is protected: a PR is required, and both `ui-tests` jobs must pass before merging.
