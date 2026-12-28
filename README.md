@@ -97,7 +97,7 @@ In CI: open a run in the [Actions tab](https://github.com/serhii-voronyi/backpac
 ## CI
 
 - **On every pull request** (`ui-tests.yml`): `lint` (Ruff) and `smoke` (Docker, 2 workers). Both are required to merge into `main`.
-- **Every Monday** (`weekly-regression.yml`): 47 tests (14 smoke + 26 regression UI + 7 API) from GitHub's US servers, sequential, with a 10 s pause after each test to stay under the site's rate limit. Tests marked `not_us` are skipped: the site differs for US visitors.
+- **Every Monday** (`weekly-regression.yml`): 47 tests (14 smoke + 26 regression UI + 7 API) from GitHub's US servers, sequential, with a 20 s pause after each test to stay under the site's rate limit. Tests marked `not_us` are skipped: the site differs for US visitors.
 - Both workflows always upload a single-file Allure report as an artifact, passed or failed, kept for 7 days. Only the weekly report is also published to [GitHub Pages](https://serhii-voronyi.github.io/backpack-ui-tests/), passed or failed.
 - On failure, traces and screenshots are uploaded for 7 days.
 
@@ -125,7 +125,7 @@ I built this project step by step with two kinds of AI help, and I can explain e
 ## Lessons from testing a live site
 
 - **The site changes without notice:** tests check the "before" state, so a changed default fails fast with a clear reason
-- **Rate limits:** 4 parallel workers, and later a long sequential run from a cloud IP, got "Rate limit exceeded". The server, not the CPU, limits a test run against production
+- **Rate limits:** 4 parallel workers, and later a long sequential run from a cloud IP, got "Rate limit exceeded". The server, not the CPU, limits a test run against production. The weekly run hit the limit again when it grew from 33 to 47 tests, so its pause was doubled from 10 s to 20 s
 - **Region differences:** the weekly run from US servers found 8 tests that differ for US visitors; they were marked `not_us`, not deleted. With newer tests for the same region-dependent pages, there are now 18 `not_us` tests
 - **A test can pass for the wrong reason:** `to_be_hidden()` also passes when the element doesn't exist, and `to_be_ok()` passes for `204`
 

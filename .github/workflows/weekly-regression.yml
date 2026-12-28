@@ -19,7 +19,7 @@ jobs:
     # GitHub's runners are in the US: this run shows how US visitors see the site
     runs-on: ubuntu-latest
     # Stop a stuck run instead of waiting for hours
-    timeout-minutes: 30
+    timeout-minutes: 45
     # Tells the deploy-report job whether there is a report to publish
     outputs:
       report-upload: ${{ steps.upload-pages.outcome }}
@@ -34,13 +34,13 @@ jobs:
 
       # Overrides the image's default command (smoke) with all tests, minus the
       # not_us ones: the US site differs for them (see pytest.ini).
-      # Sequential, with a 10 s pause after each test (TEST_DELAY, see conftest.py):
+      # Sequential, with a 20 s pause after each test (TEST_DELAY, see conftest.py):
       # GitHub's cloud IPs hit the live site's rate limit fast, and nobody waits
-      # for a weekly run, so being gentle matters more than speed (about 12 min)
+      # for a weekly run, so being gentle matters more than speed (about 20 min)
       - name: Run all tests except not_us in Docker
         run: >
           docker run --rm --ipc=host
-          -e TEST_DELAY=10
+          -e TEST_DELAY=20
           -v "${{ github.workspace }}/test-results:/app/test-results"
           -v "${{ github.workspace }}/allure-results:/app/allure-results"
           backpack-ui-tests
