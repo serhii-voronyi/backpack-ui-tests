@@ -24,9 +24,9 @@ backpack-ui-tests/
 ├── pages/                      # Page Object Model
 │   ├── base_page.py            # thin base class: open() only
 │   ├── *_page.py               # landing, trade, login, sign up, markets, forgot password
-│   └── components/             # header, sidebar, top bar, search, order book, order form
+│   └── components/             # header, sidebar, top bar, search, chart panel, order book, order form
 ├── tests/
-│   ├── ui/                     # 39 UI tests
+│   ├── ui/                     # 58 UI tests
 │   ├── api/                    # 7 API test cases + their own conftest.py
 │   └── data.py                 # fake test data (never submitted)
 ├── conftest.py                 # page fixtures, 10 s expect timeout, TEST_DELAY pause
@@ -55,7 +55,7 @@ pytest -m smoke -v
 | Command | What it runs |
 |---|---|
 | `pytest -m smoke -v` | The 14 P1 tests (what CI runs on every PR) |
-| `pytest -m regression -v` | P2 and P3: 25 UI tests + 7 API cases |
+| `pytest -m regression -v` | P2 and P3: 44 UI tests + 7 API cases |
 | `pytest tests/api -v` | Only the API tests (about 3 s, no browser) |
 | `pytest -m regression -n 2` | Regression in 2 parallel workers: 113 s -> 60 s |
 | `pytest ... --headed` | Watch the browser |
@@ -120,7 +120,7 @@ I built this project step by step with two kinds of AI help, and I can explain e
 
 - **The site changes without notice:** tests check the "before" state, so a changed default fails fast with a clear reason
 - **Rate limits:** 4 parallel workers, and later a long sequential run from a cloud IP, got "Rate limit exceeded". The server, not the CPU, limits a test run against production
-- **Region differences:** the weekly run from US servers found 8 tests that differ for US visitors; they are marked `not_us`, not deleted
+- **Region differences:** the weekly run from US servers found 8 tests that differ for US visitors; they were marked `not_us`, not deleted. With newer tests for the same region-dependent pages, there are now 18 `not_us` tests
 - **A test can pass for the wrong reason:** `to_be_hidden()` also passes when the element doesn't exist, and `to_be_ok()` passes for `204`
 
 ## Limitations

@@ -84,3 +84,11 @@ def trade_page(page: Page) -> TradePage:
     trade_page = TradePage(page)
     trade_page.open()
     return trade_page
+
+
+# Gives a test the trade page of a spot market (SOL/USD), already opened in a fresh browser tab
+@pytest.fixture
+def spot_trade_page(page: Page) -> TradePage:
+    spot_trade_page = TradePage(page, market="SOL_USD")
+    spot_trade_page.open()
+    return spot_trade_page

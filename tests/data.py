@@ -8,3 +8,6 @@ FAKE_PASSWORD = "NotARealPassword-123"
 
 # Fake weak password: too short and no number, so the sign-up form must reject it
 FAKE_WEAK_PASSWORD = "short"
+
+# Fake order price: only typed into the form, never submitted
+FAKE_PRICE = "50.5"
