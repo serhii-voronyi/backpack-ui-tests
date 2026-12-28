@@ -3,7 +3,7 @@
 ## Scope
 
 **In scope:** the public pages of https://backpack.exchange and its public market data API.
-- UI: landing page, trade page (order book, order form for guests), Log in and Sign up forms (filled, never submitted), app top bar (search, Log in, Sign up), sidebar, Markets page
+- UI: landing page, trade page (order book, chart tabs, order form for guests: filled, never submitted), Log in and Sign up forms (filled, never submitted), app top bar (search, Log in, Sign up), sidebar, Markets page
 - API: `GET /api/v1/markets` and `GET /api/v1/ticker` on https://api.backpack.exchange
 
 **Out of scope, and why:**
@@ -18,25 +18,26 @@
 
 ## Approach
 
-- **Risk-based priorities:** P1 = the paths most users take (does the trade page work, can a guest reach Log in / Sign up); P2 = secondary paths; P3 = rarely used links and negative cases.
+- **Risk-based priorities:** P1 = the paths most users take (does the trade page work, can a guest reach Log in / Sign up); P2 = secondary paths (e.g. order form side, type and fields, chart tabs, Markets time range); P3 = rarely used links and features (e.g. the "/" search shortcut, scrolling the Markets page) and negative cases (e.g. letters in the Price field).
 - **Test levels:** UI tests (Playwright, Page Object Model with components) and a small API test example (Playwright `APIRequestContext`). Data checks belong at the API level: one API test takes about 0.3 s, one UI test about 4 s.
 - **Test design techniques** (ISTQB), named in a comment above each test:
 
 | Technique | Where | Example |
 |---|---|---|
 | Decision table | Log in form, Sign up form | 3 conditions (email, password, Terms) -> is "Open account" enabled? 6 rows |
-| State transition | Order book tabs, sidebar, More menu, Markets tabs | Book -> Trades -> Book; collapsed -> expanded |
-| Equivalence partitioning | Trade page markets, search, API markets and ticker | One market per class: spot and perpetual |
+| State transition | Order book tabs, sidebar, More menu, Markets Movers and time range, order form Buy / Sell and Limit / Market, chart tabs | Book -> Trades -> Book; collapsed -> expanded; Limit -> Market: the Price field is gone |
+| Equivalence partitioning | Trade page markets, search, order form Price field, API markets and ticker | One market per class: spot and perpetual; Price: a number is accepted, letters are ignored |
 | Error guessing | Unknown market, search with no match, API unknown or missing symbol | `NOTREAL_USD` -> "Market Not Found" (UI) / 204 (API) |
-| Use case testing | Top bar and Log in page links | A guest follows "Log in" -> `/login` |
+| Use case testing | Top bar and Log in page links, sidebar Trade menu, "/" search shortcut, Tab key in the order form | A guest follows "Log in" -> `/login`; presses "/" -> search opens, ready to type |
+| None fits (said so in the comment) | Markets page opens, scrolling to "Macro Calendar" | One action, nothing to vary |
 
 ## Suites and where they run
 
 | Suite | Marker | Tests | Runs |
 |---|---|---|---|
 | Smoke (P1) | `smoke` | 14 UI | CI on every pull request; required to merge |
-| Regression (P2, P3) | `regression` | 25 UI + 7 API cases | Weekly CI run (Mondays) from GitHub's US servers, and locally |
-| Not for US visitors | `not_us` | 8 UI (inside regression) | Locally only: skipped in the weekly US run |
+| Regression (P2, P3) | `regression` | 44 UI + 7 API cases | Weekly CI run (Mondays) from GitHub's US servers, and locally |
+| Not for US visitors | `not_us` | 18 UI (inside regression) | Locally only: skipped in the weekly US run |
 
 Code style (Ruff) is checked in CI on every pull request too.
 

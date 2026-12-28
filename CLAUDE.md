@@ -36,7 +36,7 @@ A UI test suite (pytest + Playwright, sync API, Python) for the **live productio
 
 Local (venv in `.venv/`, Windows):
 - Install: `pip install -r requirements-dev.txt` (includes `requirements.txt`) then `playwright install chromium`
-- All tests: `pytest`. The full suite (46 tests) can hit the site's rate limit: set a pause first with `$env:TEST_DELAY = "5"` (stays until the terminal is closed; remove with `Remove-Item Env:TEST_DELAY`)
+- All tests: `pytest`. The full suite (65 tests) can hit the site's rate limit: set a pause first with `$env:TEST_DELAY = "5"` (stays until the terminal is closed; remove with `Remove-Item Env:TEST_DELAY`)
 - Smoke suite (what CI runs on every PR): `pytest -m smoke -v`
 - Regression suite (P2 and P3): `pytest -m regression -v`
 - What the weekly US CI run selects: `pytest -m "regression and not not_us" -v` (keep the quotes)
