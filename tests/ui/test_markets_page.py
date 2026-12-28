@@ -7,8 +7,9 @@ from playwright.sync_api import expect
 # the weekly CI run from US servers (Dec 2026) showed the Markets page differs for US visitors
 pytestmark = [pytest.mark.regression, pytest.mark.not_us]
 
-# Only the tab state (aria-selected) is checked, never the list rows: they hold live
+# Only the radio state (checked) is checked, never the list rows: they hold live
 # prices and can mix stocks and crypto depending on the region.
+# The default (Gainers or Losers) changes day to day, so the tests set the state themselves
 
 
 # Basic check that the page opens (no test design technique: one address, nothing to vary).
@@ -18,29 +19,24 @@ def test_markets_page_opens(markets_page):
     expect(markets_page.overview_heading).to_be_visible()
 
 
-# State transition: Gainers -> click "Losers" -> Losers selected
-# Checks the "before" state, then that the selection moved to the other tab
-def test_losers_tab_becomes_selected(markets_page):
-    # Before: "Gainers" is the default tab
-    expect(markets_page.gainers_tab).to_have_attribute("aria-selected", "true")
-    expect(markets_page.losers_tab).to_have_attribute("aria-selected", "false")
-
+# State transition: any default -> click "Losers" -> Losers checked, Gainers not
+def test_losers_radio_becomes_selected(markets_page):
+    # ← removed the "Before" block: the default is not fixed anymore
     markets_page.open_losers()
 
-    # After: "Losers" is selected, "Gainers" is not
-    expect(markets_page.losers_tab).to_have_attribute("aria-selected", "true")
-    expect(markets_page.gainers_tab).to_have_attribute("aria-selected", "false")
+    # After: "Losers" is checked, "Gainers" is not
+    expect(markets_page.losers_radio).to_be_checked()
+    expect(markets_page.gainers_radio).not_to_be_checked()
 
 
-# State transition: Losers -> click "Gainers" -> Gainers selected (round trip)
-# Checks that going back restores the default tab
-def test_gainers_tab_becomes_selected_again(markets_page):
-    # Before: switch to Losers and make sure it is selected
+# State transition: Losers (set by the test) -> click "Gainers" -> Gainers checked, Losers not
+def test_gainers_radio_becomes_selected(markets_page):
+    # Before: switch to Losers ourselves, so the start state is known
     markets_page.open_losers()
-    expect(markets_page.losers_tab).to_have_attribute("aria-selected", "true")
+    expect(markets_page.losers_radio).to_be_checked()
 
     markets_page.open_gainers()
 
-    # After: "Gainers" is selected again, "Losers" is not
-    expect(markets_page.gainers_tab).to_have_attribute("aria-selected", "true")
-    expect(markets_page.losers_tab).to_have_attribute("aria-selected", "false")
+    # After: "Gainers" is checked, "Losers" is not
+    expect(markets_page.gainers_radio).to_be_checked()
+    expect(markets_page.losers_radio).not_to_be_checked()
