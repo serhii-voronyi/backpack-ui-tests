@@ -15,10 +15,9 @@ class OrderForm:
         self.buy_radio = self.side_group.get_by_role("radio", name="Buy", exact=True)
         self.sell_radio = self.side_group.get_by_role("radio", name="Sell", exact=True)
 
-        # The order type tabs. Their tablist has no name, so we describe it by its "Limit" tab.
-        # exact=True: skip the "Market Info" tab of the chart panel
-        self.limit_tab = page.get_by_role("tab", name="Limit", exact=True)
-        self.type_tabs = page.get_by_role("tablist").filter(has=self.limit_tab)
+        # The order type tabs. Their tablist has no name, so we describe it by its "Limit" tab
+        self.type_tabs = page.get_by_role("tablist").filter(has=page.get_by_role("tab", name="Limit", exact=True))
+        self.limit_tab = self.type_tabs.get_by_role("tab", name="Limit", exact=True)
         self.market_tab = self.type_tabs.get_by_role("tab", name="Market", exact=True)
 
         # Fields, found by their labels. A "Market" order has no Price field.

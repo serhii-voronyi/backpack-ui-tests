@@ -1,14 +1,13 @@
 import pytest
 from playwright.sync_api import expect
 
+from tests.data import FAKE_PRICE
+
 # Marks every test in this file as regression (P2): kept out of the CI smoke run
 pytestmark = pytest.mark.regression
 
 # The tests only switch and fill the form as a guest. No order is ever sent:
 # "Sign up to trade" and "Log in to trade" are never clicked.
-
-# A made-up price: only typed into the form
-PRICE = "50.5"
 
 
 # State transition: Buy -> click "Sell" -> Sell checked, Buy not
@@ -65,8 +64,8 @@ def test_price_can_be_filled_and_cleared(spot_trade_page):
     # Wait until the site has put the live price in, so it can't overwrite our value
     expect(price).not_to_have_value("")
 
-    price.fill(PRICE)
-    expect(price).to_have_value(PRICE)
+    price.fill(FAKE_PRICE)
+    expect(price).to_have_value(FAKE_PRICE)
 
     price.clear()
     expect(price).to_have_value("")
@@ -80,7 +79,7 @@ def test_tab_moves_from_price_to_quantity(spot_trade_page):
     expect(form.price_input).not_to_have_value("")
     form.price_input.clear()
 
-    form.price_input.press_sequentially(PRICE)
+    form.price_input.press_sequentially(FAKE_PRICE)
 
     # Before Tab: the cursor is still in Price
     expect(form.price_input).to_be_focused()
@@ -89,7 +88,7 @@ def test_tab_moves_from_price_to_quantity(spot_trade_page):
 
     # After Tab: Quantity has the cursor, and Price kept its value
     expect(form.quantity_input).to_be_focused()
-    expect(form.price_input).to_have_value(PRICE)
+    expect(form.price_input).to_have_value(FAKE_PRICE)
 
 
 # Equivalence partitioning, invalid class (letters): Price ignores them and stays empty.
