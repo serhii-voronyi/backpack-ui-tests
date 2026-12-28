@@ -1,5 +1,4 @@
-# Checks code style (Ruff) and runs the smoke tests on GitHub's machines.
-# On a push to main it also publishes the Allure report to GitHub Pages
+# Checks code style (Ruff) and runs the smoke tests on GitHub's machines
 name: UI tests
 
 # When it runs: every push to main, every Pull Request into main, or by hand
@@ -10,7 +9,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-# By default a job can only read the code; deploy-report asks for more itself
+# The jobs can only read the code: they don't need more
 permissions:
   contents: read
 
@@ -48,9 +47,6 @@ jobs:
     runs-on: ubuntu-latest
     # Stop a stuck run instead of waiting for hours
     timeout-minutes: 20
-    # Tells the deploy-report job whether there is a report to publish
-    outputs:
-      report-upload: ${{ steps.upload-pages.outcome }}
 
     steps:
       # Downloads the repository code onto the machine
@@ -63,7 +59,6 @@ jobs:
       # Runs the tests in the container. Each volume (-v) connects a folder of this
       # machine to the container, so traces and Allure results survive after --rm
       - name: Run smoke tests in Docker
-        id: tests
         run: >
           docker run --rm --ipc=host
           -v "${{ github.workspace }}/test-results:/app/test-results"
@@ -81,7 +76,6 @@ jobs:
       # Builds the HTML report. --single-file puts everything into one index.html,
       # so it opens by double-click, without a web server
       - name: Generate Allure report
-        id: report
         if: always()
         run: npx --yes allure@3.34.1 awesome allure-results --single-file --output allure-report
 
@@ -94,15 +88,6 @@ jobs:
           path: allure-report/
           retention-days: 7
 
-      # Only on a push to main: saves the report for the deploy-report job. Also when tests
-      # failed, but not when the run was cancelled or no test ran
-      - name: Upload Allure report for GitHub Pages
-        id: upload-pages
-        if: ${{ !cancelled() && github.event_name == 'push' && steps.tests.outcome != 'skipped' && steps.report.outcome == 'success' }}
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: allure-report/
-
       # Only if a test failed: keeps traces and screenshots for 7 days
       - name: Upload traces and screenshots
         if: failure()
@@ -111,30 +96,3 @@ jobs:
           name: test-results
           path: test-results/
           retention-days: 7
-
-  # Job 3: publishes the smoke report to GitHub Pages, only on a push to main.
-  # Also when tests failed, so the public report always shows the real result
-  deploy-report:
-    needs: smoke
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.smoke.outputs.report-upload == 'success' }}
-    runs-on: ubuntu-latest
-    # Stop a stuck deploy instead of waiting for hours
-    timeout-minutes: 15
-    # Two deploys never run at the same time, and a started deploy is never cancelled
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    # Only this job may publish to GitHub Pages
-    permissions:
-      pages: write
-      id-token: write
-    # Shows the report's address on the run's page
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      # Publishes the report that the smoke job saved
-      - name: Publish to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5

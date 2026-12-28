@@ -3,7 +3,7 @@
 [![UI tests](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/ui-tests.yml)
 [![Weekly regression](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/weekly-regression.yml/badge.svg)](https://github.com/serhii-voronyi/backpack-ui-tests/actions/workflows/weekly-regression.yml)
 
-**[Latest Allure report](https://serhii-voronyi.github.io/backpack-ui-tests/)** (smoke suite, updated on every push to `main`)
+**[Latest Allure report](https://serhii-voronyi.github.io/backpack-ui-tests/)** (weekly run from US servers: 47 smoke, regression and API tests)
 
 UI and API test automation for the public pages of the [Backpack](https://backpack.exchange) crypto exchange, with Python, pytest and Playwright. A portfolio project: it runs against the live production site, so it is built to cope with live data, site changes, region differences and rate limits.
 
@@ -35,7 +35,7 @@ backpack-ui-tests/
 ├── conftest.py                 # page fixtures, 10 s expect timeout, TEST_DELAY pause
 ├── pytest.ini                  # base_url, markers, traces and screenshots on failure
 ├── Dockerfile                  # official Playwright image, pinned version
-├── .github/workflows/          # CI on every PR + weekly regression run
+├── .github/workflows/          # CI on every PR + weekly run of all tests except not_us
 ├── TEST_PLAN.md                # scope, approach, techniques, risks
 └── CLAUDE.md                   # rules for the AI agent
 ```
@@ -80,7 +80,7 @@ docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" -v "${PWD}
 
 An HTML report of the last run. A failed UI test has a full-page screenshot attached.
 
-Online: [Latest Allure report](https://serhii-voronyi.github.io/backpack-ui-tests/) of the smoke suite on `main`.
+Online: [Latest Allure report](https://serhii-voronyi.github.io/backpack-ui-tests/) of the weekly run on `main` (47 tests).
 
 Locally (needs Node.js 22.18 or newer; install the command-line tool once):
 
@@ -97,9 +97,8 @@ In CI: open a run in the [Actions tab](https://github.com/serhii-voronyi/backpac
 ## CI
 
 - **On every pull request** (`ui-tests.yml`): `lint` (Ruff) and `smoke` (Docker, 2 workers). Both are required to merge into `main`.
-- **On every push to `main`** (`ui-tests.yml`): the same two jobs, then `deploy-report` publishes the smoke report to GitHub Pages, passed or failed.
-- **Every Monday** (`weekly-regression.yml`): the regression suite from GitHub's US servers, sequential, with a 10 s pause after each test to stay under the site's rate limit. Tests marked `not_us` are skipped: the site differs for US visitors.
-- Both workflows always upload a single-file Allure report, passed or failed, kept for 7 days.
+- **Every Monday** (`weekly-regression.yml`): 47 tests (14 smoke + 26 regression UI + 7 API) from GitHub's US servers, sequential, with a 10 s pause after each test to stay under the site's rate limit. Tests marked `not_us` are skipped: the site differs for US visitors.
+- Both workflows always upload a single-file Allure report as an artifact, passed or failed, kept for 7 days. Only the weekly report is also published to [GitHub Pages](https://serhii-voronyi.github.io/backpack-ui-tests/), passed or failed.
 - On failure, traces and screenshots are uploaded for 7 days.
 
 ## How AI was used
