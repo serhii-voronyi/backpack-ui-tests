@@ -17,7 +17,7 @@ class MarketsPage(BasePage):
         # its text ("...US Stock Markets") may differ by region.
         self.overview_heading = page.get_by_role("heading", name="Market Overview", exact=True)
 
-        # Gainers and Losers are radio buttons inside the "Movers" group.
+        # Gainers and Losers are radio buttons inside the "Movers" radiogroup.
         # Searched only inside that group: other blocks on the page have radios too
         movers = page.get_by_role("radiogroup", name="Movers", exact=True)
         self.gainers_radio = movers.get_by_role("radio", name="Gainers", exact=True)
