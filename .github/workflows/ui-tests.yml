@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  # 🆕 Job 1: code style. Fast, needs only Python (no Docker, no browser)
+  # Job 1: code style. Fast, needs only Python (no Docker, no browser)
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
