@@ -35,9 +35,11 @@
 
 | Suite | Marker | Tests | Runs |
 |---|---|---|---|
-| Smoke (P1) | `smoke` | 14 UI | CI on every pull request; required to merge |
-| Regression (P2, P3) | `regression` | 44 UI + 7 API cases | Weekly CI run (Mondays) from GitHub's US servers, and locally |
+| Smoke (P1) | `smoke` | 14 UI | CI on every pull request (required to merge), and the weekly CI run |
+| Regression (P2, P3) | `regression` | 44 UI + 7 API cases | Weekly CI run (26 UI + 7 API: without `not_us`), and all of it locally |
 | Not for US visitors | `not_us` | 18 UI (inside regression) | Locally only: skipped in the weekly US run |
+
+The weekly CI run (Mondays, from GitHub's US servers) runs everything except `not_us`: 47 tests (14 smoke + 26 regression UI + 7 API). Its Allure report is public: https://serhii-voronyi.github.io/backpack-ui-tests/. The smoke report of a pull request is only an artifact of its run.
 
 Code style (Ruff) is checked in CI on every pull request too.
 

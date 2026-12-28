@@ -1,5 +1,6 @@
-# Runs the regression suite (P2 and P3) once a week from GitHub's US machines,
-# inside our Docker image. Catches site changes early and checks the US region.
+# Runs every test that works for US visitors (smoke, regression and API) once a week from
+# GitHub's US machines, inside our Docker image. Catches site changes early and checks the
+# US region. Then publishes the Allure report to GitHub Pages.
 name: Weekly regression
 
 on:
@@ -9,12 +10,19 @@ on:
   # Also start it by hand from the Actions tab
   workflow_dispatch:
 
+# By default a job can only read the code; deploy-report asks for more itself
+permissions:
+  contents: read
+
 jobs:
   regression:
     # GitHub's runners are in the US: this run shows how US visitors see the site
     runs-on: ubuntu-latest
     # Stop a stuck run instead of waiting for hours
     timeout-minutes: 30
+    # Tells the deploy-report job whether there is a report to publish
+    outputs:
+      report-upload: ${{ steps.upload-pages.outcome }}
 
     steps:
       # Downloads the repository code onto the machine
@@ -24,19 +32,19 @@ jobs:
       - name: Build Docker image
         run: docker build -t backpack-ui-tests .
 
-      # Overrides the image's default command (smoke) with the regression suite,
-      # minus the not_us tests: the US site differs for them (see pytest.ini).
+      # Overrides the image's default command (smoke) with all tests, minus the
+      # not_us ones: the US site differs for them (see pytest.ini).
       # Sequential, with a 10 s pause after each test (TEST_DELAY, see conftest.py):
       # GitHub's cloud IPs hit the live site's rate limit fast, and nobody waits
-      # for a weekly run, so being gentle matters more than speed (about 5 min)
-      - name: Run regression tests in Docker
+      # for a weekly run, so being gentle matters more than speed (about 12 min)
+      - name: Run all tests except not_us in Docker
         run: >
           docker run --rm --ipc=host
           -e TEST_DELAY=10
           -v "${{ github.workspace }}/test-results:/app/test-results"
           -v "${{ github.workspace }}/allure-results:/app/allure-results"
           backpack-ui-tests
-          pytest -m "regression and not not_us" -v
+          pytest -m "not not_us" -v
 
       # Node.js runs the Allure 3 command-line tool (it needs 22.18 or newer).
       # always(): the report matters most when tests fail
@@ -49,6 +57,7 @@ jobs:
       # Builds the HTML report. --single-file puts everything into one index.html,
       # so it opens by double-click, without a web server
       - name: Generate Allure report
+        id: report
         if: always()
         run: npx --yes allure@3.34.1 awesome allure-results --single-file --output allure-report
 
@@ -61,6 +70,16 @@ jobs:
           path: allure-report/
           retention-days: 7
 
+      # Saves the report for the deploy-report job. Also when tests failed, but not when the
+      # run was cancelled or no test ran (hashFiles is empty when there are no result files).
+      # Only from main: a run started by hand on another branch must not replace the public report
+      - name: Upload Allure report for GitHub Pages
+        id: upload-pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.report.outcome == 'success' && hashFiles('allure-results/*-result.json') != '' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: allure-report/
+
       # Only if a test failed: keeps traces and screenshots for 7 days
       - name: Upload traces and screenshots
         if: failure()
@@ -69,3 +88,30 @@ jobs:
           name: regression-test-results
           path: test-results/
           retention-days: 7
+
+  # Publishes the report to GitHub Pages.
+  # Also when tests failed, so the public report always shows the real result
+  deploy-report:
+    needs: regression
+    if: ${{ !cancelled() && needs.regression.outputs.report-upload == 'success' }}
+    runs-on: ubuntu-latest
+    # Stop a stuck deploy instead of waiting for hours
+    timeout-minutes: 15
+    # Two deploys never run at the same time, and a started deploy is never cancelled
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    # Only this job may publish to GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
+    # Shows the report's address on the run's page
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # Publishes the report that the regression job saved
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
