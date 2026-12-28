@@ -8,7 +8,6 @@ class OrderBook:
 
     # Describes how to find the order book's elements (nothing is searched yet)
     def __init__(self, page: Page):
-        # The two tabs at the top of the panel
         self.book_tab = page.get_by_role("tab", name="Book", exact=True)
         self.trades_tab = page.get_by_role("tab", name="Trades", exact=True)
 

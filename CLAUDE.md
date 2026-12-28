@@ -41,7 +41,7 @@ Local (venv in `.venv/`, Windows):
 - Regression suite (P2 and P3): `pytest -m regression -v`
 - What the weekly US CI run selects: `pytest -m "regression and not not_us" -v` (keep the quotes)
 - See which tests a marker expression selects, without running them: add `--collect-only -q`
-- Parallel (full suites only): add `-n 2`, e.g. `pytest -m regression -n 2`. Never `-n auto` or more than 2 workers: 4 workers triggered the site's rate limit. Measured: regression 113 s with 1 worker, 60 s with 2.
+- Parallel (full suites only): add `-n 2`, e.g. `pytest -m regression -n 2`. Never `-n auto` or more than 2 workers: 4 workers triggered the site's rate limit. 2 workers roughly halve the run time (measured on an earlier, smaller suite).
 - Single test: `pytest tests/ui/test_login_page.py::test_login_form_is_visible`
 - Only the UI or only the API tests: `pytest tests/ui` or `pytest tests/api`
 - Watch the browser: add `--headed` (and `--slowmo 500` if needed)
@@ -73,7 +73,7 @@ Allure report (Allure 3 CLI, needs Node.js 22.18+; install once with `npm instal
 - `pages/base_page.py`: `BasePage` holds the Playwright `page`; `open()` calls `goto(self.PATH, wait_until="domcontentloaded")`. Don't wait for full load: the site streams charts and live data.
 - Page objects (`pages/*_page.py`) subclass `BasePage` and set `PATH`: as a class attribute for a fixed page (`LoginPage`), or in `__init__` when the address depends on a parameter (`TradePage(page, market="SOL_USD_PERP")`). Larger pages are made of components in `pages/components/` (plain classes taking `page`, not `BasePage` subclasses). Example: `TradePage` has `order_book` and `order_form`.
 - Locators are defined as attributes in `__init__` (lazy; nothing is searched yet). Tests call `expect(...)` on them directly. Page-object methods only perform user actions (`fill_form`, `open_trade_menu`); assertions stay in tests.
-- The root `conftest.py` provides fixtures (`landing_page`, `login_page`, `signup_page`, `markets_page`, `trade_page`) that build the page object and already open it. It also raises the global `expect` timeout to 10 s, and has an autouse fixture that pauses `TEST_DELAY` seconds after every test (0 when not set).
+- The root `conftest.py` provides fixtures (`landing_page`, `login_page`, `signup_page`, `markets_page`, `trade_page`, `spot_trade_page`) that build the page object and already open it. It also raises the global `expect` timeout to 10 s, and has an autouse fixture that pauses `TEST_DELAY` seconds after every test (0 when not set).
 - `tests/api/conftest.py` has its own `API_BASE_URL` (https://api.backpack.exchange; the `base_url` in `pytest.ini` is the UI site and doesn't apply) and the session-scoped `api_request` fixture: a Playwright `APIRequestContext` from `playwright.request.new_context(base_url=API_BASE_URL)`, disposed at the end. It sends plain HTTP requests without a browser; use it instead of the `requests` library.
 - Tests mark the whole module with `pytestmark`: `pytest.mark.smoke` for P1 user paths (CI on every PR), `pytest.mark.regression` for P2 and P3 checks (new files, run weekly in CI). A module that doesn't work for US visitors adds `pytest.mark.not_us` in a list: `pytestmark = [pytest.mark.regression, pytest.mark.not_us]`.
 

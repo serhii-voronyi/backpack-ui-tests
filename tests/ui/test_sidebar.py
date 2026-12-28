@@ -6,6 +6,9 @@ from playwright.sync_api import expect
 # Marks every test in this file as regression (P2): kept out of the CI smoke run
 pytestmark = pytest.mark.regression
 
+# The sidebar starts collapsed (site default since Nov 2026).
+# Each test checks this first, so a changed default fails fast and clearly
+
 
 # State transition: perpetual market -> click "Spot" -> spot market.
 # The spot market it opens can change (BTC_USD, SOL_USD...), so we match a pattern:
@@ -16,7 +19,7 @@ def test_spot_opens_spot_market(trade_page):
     # Before: we are on a perpetual market (SOL_USD_PERP)
     expect(trade_page.page).to_have_url(re.compile(r"_PERP$"))
 
-    # Before: the sidebar starts collapsed (site default since Nov 2026)
+    # Before: the sidebar is collapsed
     expect(sidebar.expand_button).to_be_visible()
 
     # Expand it so the "Spot" link is shown, then open the spot market
@@ -37,7 +40,7 @@ def test_spot_opens_spot_market(trade_page):
 def test_collapse_hides_labels(trade_page):
     sidebar = trade_page.sidebar
 
-    # Before: the sidebar starts collapsed (site default since Nov 2026)
+    # Before: the sidebar is collapsed
     expect(sidebar.expand_button).to_be_visible()
 
     # Expand it to reach the "expanded" state this test starts from
@@ -58,7 +61,7 @@ def test_collapse_hides_labels(trade_page):
 def test_expand_shows_labels(trade_page):
     sidebar = trade_page.sidebar
 
-    # Before: the sidebar starts collapsed (site default since Nov 2026)
+    # Before: the sidebar is collapsed
     expect(sidebar.expand_button).to_be_visible()
     expect(sidebar.spot_link).not_to_be_in_viewport()
 

@@ -25,7 +25,7 @@ def test_order_book_shows_numbers(trade_page):
 
 # Checks that the browser tab title shows the live price and the market name
 def test_title_shows_live_price(trade_page):
-    # Title looks like: "▲ 82.02 | SOL-PERP (Solana) Futures | Backpack"
+    # Title looks like: "▲ 82.02 | SOL-PERP (Solana) … | Backpack"
     expect(trade_page.page).to_have_title(re.compile(r"\d+\.\d+ \| SOL-PERP"))
 
 

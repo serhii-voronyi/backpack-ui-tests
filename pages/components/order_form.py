@@ -10,7 +10,6 @@ class OrderForm:
         self.sign_up_link = page.get_by_role("link", name="Sign up to trade")
         self.log_in_link = page.get_by_role("link", name="Log in to trade")
 
-        # Buy and Sell are radio buttons inside the "Order side" radiogroup
         self.side_group = page.get_by_role("radiogroup", name="Order side", exact=True)
         self.buy_radio = self.side_group.get_by_role("radio", name="Buy", exact=True)
         self.sell_radio = self.side_group.get_by_role("radio", name="Sell", exact=True)

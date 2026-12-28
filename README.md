@@ -10,12 +10,13 @@ UI and API test automation for the public pages of the [Backpack](https://backpa
 - **Modern UI automation:** Playwright, Page Object Model with components, fixtures, markers, role-based locators
 - **API testing with the same tool:** Playwright's `APIRequestContext`
 - **Test design:** ISTQB techniques (decision table, state transition, equivalence partitioning, error guessing, use case testing), named in each test. See [TEST_PLAN.md](TEST_PLAN.md)
+- **Test reports:** an Allure HTML report with a screenshot of every failed UI test
 - **Real engineering:** CI on every pull request, Docker, parallel runs, a weekly scheduled run, branch protection, traces on failure, pinned versions, a linter
 - **Safe work with an AI agent:** rules, enforced permissions, and human review of every change (see [How AI was used](#how-ai-was-used))
 
 ## Tech stack
 
-Python 3.10 · pytest · Playwright (pytest-playwright) · pytest-xdist · Ruff · Docker · GitHub Actions · Claude Code
+Python 3.10 · pytest · Playwright (pytest-playwright) · pytest-xdist · Ruff · Allure · Docker · GitHub Actions · Claude Code
 
 ## Project structure
 
@@ -57,7 +58,7 @@ pytest -m smoke -v
 | `pytest -m smoke -v` | The 14 P1 tests (what CI runs on every PR) |
 | `pytest -m regression -v` | P2 and P3: 44 UI tests + 7 API cases |
 | `pytest tests/api -v` | Only the API tests (about 3 s, no browser) |
-| `pytest -m regression -n 2` | Regression in 2 parallel workers: 113 s -> 60 s |
+| `pytest -m regression -n 2` | Regression in 2 parallel workers: roughly halves the run time (measured on an earlier, smaller suite) |
 | `pytest ... --headed` | Watch the browser |
 
 **Please run it gently:** this is a live production site. Use at most 2 workers (`-n 2`). For long runs, add a pause after each test: `$env:TEST_DELAY = "5"`.
@@ -70,7 +71,7 @@ The same image as CI:
 
 ```powershell
 docker build -t backpack-ui-tests .
-docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" backpack-ui-tests
+docker run --rm --ipc=host -v "${PWD}/test-results:/app/test-results" -v "${PWD}/allure-results:/app/allure-results" backpack-ui-tests
 ```
 
 ### Allure report
@@ -93,6 +94,7 @@ In CI: open a run in the [Actions tab](https://github.com/serhii-voronyi/backpac
 
 - **On every pull request** (`ui-tests.yml`): `lint` (Ruff) and `smoke` (Docker, 2 workers). Both are required to merge into `main`.
 - **Every Monday** (`weekly-regression.yml`): the regression suite from GitHub's US servers, sequential, with a 10 s pause after each test to stay under the site's rate limit. Tests marked `not_us` are skipped: the site differs for US visitors.
+- Both workflows always upload a single-file Allure report, passed or failed, kept for 7 days.
 - On failure, traces and screenshots are uploaded for 7 days.
 
 ## How AI was used
