@@ -21,7 +21,6 @@ def test_markets_page_opens(markets_page):
 
 # State transition: any default -> click "Losers" -> Losers checked, Gainers not
 def test_losers_radio_becomes_selected(markets_page):
-    # ← removed the "Before" block: the default is not fixed anymore
     markets_page.open_losers()
 
     # After: "Losers" is checked, "Gainers" is not
