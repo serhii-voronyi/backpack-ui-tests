@@ -59,7 +59,7 @@ Code style (Ruff) is checked in CI on every pull request too.
 | Risk | Handling |
 |---|---|
 | The live site changes without notice (e.g. "Futures" -> "Perps", sidebar now starts collapsed) | Weekly run catches it; tests check the "before" state so a changed default fails fast and clearly; traces show what changed |
-| The site's rate limit ("Rate limit exceeded") | At most 2 parallel workers; the weekly run is sequential with a 10 s pause after each test (`TEST_DELAY`) |
+| The site's rate limit ("Rate limit exceeded") | At most 2 parallel workers; the weekly run is sequential with a 20 s pause after each test (`TEST_DELAY`) |
 | Region differences (CI runs in the US) | Assertions use text common to all regions; tests that can't avoid it are marked `not_us` |
 | Live data (prices, volumes) | Checked by pattern (e.g. `^\d+(\.\d+)?$`), never by value |
 | Slow page loads | Expect timeout raised to 10 s; pages are opened with `domcontentloaded` |
