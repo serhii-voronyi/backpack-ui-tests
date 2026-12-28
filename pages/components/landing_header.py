@@ -9,7 +9,6 @@ class LandingHeader:
         # Search only inside <header>: the page has a 2nd "Sign up" in the hero form
         self.root = page.locator("header")
 
-        # Right side: Log in / Sign up
         self.log_in_link = self.root.get_by_role("link", name="Log in", exact=True)
         self.sign_up_link = self.root.get_by_role("link", name="Sign up", exact=True)
 
@@ -24,7 +23,6 @@ class LandingHeader:
         # Contains-match: "...Perps on crypto" (US) and "...Perps on crypto and stocks"
         self.trade_menu_perpetuals = self.nav.get_by_role("link", name="Perpetuals Perps on crypto")
 
-        # The "More" menu at the end of the Products nav
         self.more_menu_button = self.nav.get_by_role("button", name="More", exact=True)
 
         # Links inside the More menu (hidden until the menu opens).

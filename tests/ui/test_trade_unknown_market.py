@@ -21,7 +21,6 @@ def test_unknown_market_shows_not_found(page: Page):
     # The site did not redirect us to another page
     expect(page).to_have_url(re.compile(rf"/trade/{UNKNOWN_MARKET}$"))
 
-    # The page shows the error message
     expect(trade_page.market_not_found).to_be_visible()
 
     # And no market loaded: the order book is not on the page at all

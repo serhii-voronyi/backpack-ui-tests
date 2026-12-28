@@ -24,7 +24,6 @@ def test_markets_list_contains_market(api_request: APIRequestContext, symbol: st
     response = api_request.get("/api/v1/markets")
     expect(response).to_be_ok()
 
-    # Find our market in the list by its symbol: exactly one entry must match
     matches = [market for market in response.json() if market["symbol"] == symbol]
     assert len(matches) == 1, f"{symbol} not found exactly once in /api/v1/markets"
     market = matches[0]
@@ -43,7 +42,6 @@ def test_ticker_returns_requested_symbol(api_request: APIRequestContext, symbol:
     expect(response).to_be_ok()
 
     ticker = response.json()
-    # The ticker is for the market we asked for, not another one
     assert ticker["symbol"] == symbol
     # The last price is a positive decimal string (live values change, so only the format is checked)
     assert PRICE_PATTERN.match(ticker["lastPrice"]), f"unexpected lastPrice: {ticker['lastPrice']!r}"

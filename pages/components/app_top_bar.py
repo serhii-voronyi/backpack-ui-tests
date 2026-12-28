@@ -20,7 +20,6 @@ class AppTopBar:
             .last
         )
 
-        # Right side: links to the Log in and Sign up pages
         self.log_in_link = self.root.get_by_role("link", name="Log in", exact=True)
         self.sign_up_link = self.root.get_by_role("link", name="Sign up", exact=True)
 
