@@ -103,9 +103,9 @@ In CI: open a run in the [Actions tab](https://github.com/serhii-voronyi/backpac
 
 ## How AI was used
 
-I built this project step by step with two kinds of AI help, and I can explain every line.
+I built this project step by step with two kinds of AI help.
 
-- **An AI mentor (Claude, in chat):** helped me design the framework and write the P1 smoke tests, CI and Docker setup. I typed and ran the code, and studied each part.
+- **An AI mentor (Claude, in chat):** helped me design the framework and write the P1 smoke tests, CI and Docker setup.
 - **An AI agent (Claude Code):** explored the live site and drafted most P2 and P3 tests and the API tests. My role: review its plan before any code (I changed it every time: technique names, region risks, flaky checks), review the diff, run the tests myself, and commit.
 
 **How the agent is kept safe:**
